@@ -47,4 +47,10 @@ class AuthController {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<MeResponse> me(Authentication authentication) {
+        Usuario usuario = (Usuario) authentication.getPrincipal();
+        return ResponseEntity.ok(new MeResponse(usuario.getId(), usuario.getNome(), usuario.getEmail()));
+    }
 }
