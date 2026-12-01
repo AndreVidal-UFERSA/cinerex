@@ -9,5 +9,10 @@ public record FilmeResponse(
         Classificacao classificacao,
         Integer ano,
         String diretor,
-        BigDecimal preco
+        BigDecimal preco,
+        Integer duracao,
+        String descricao,
+        String genero,
+        String distribuicao,
+        String foto
 ) {}

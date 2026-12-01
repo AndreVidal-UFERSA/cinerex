@@ -27,6 +27,21 @@ class Filme {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal preco;
 
+    @Column
+    private Integer duracao;
+
+    @Column(columnDefinition = "TEXT")
+    private String descricao;
+
+    @Column(length = 100)
+    private String genero;
+
+    @Column(length = 100)
+    private String distribuicao;
+
+    @Column(columnDefinition = "TEXT")
+    private String foto;
+
     // Metodos de validacao
     private static String validarNome(String nome) {
         Objects.requireNonNull(nome, "Nome nao pode ser null");
@@ -56,15 +71,26 @@ class Filme {
         return preco;
     }
 
+    private static Integer validarDuracao(Integer duracao) {
+        if (duracao != null && duracao <= 0) throw new IllegalArgumentException("Duracao deve ser maior que zero");
+        return duracao;
+    }
+
     // Construtor vazio necessario para o Spring Data JPA
     protected Filme() {}
 
-    public Filme(String nome, Classificacao classificacao, Integer ano, String diretor, BigDecimal preco) {
+    public Filme(String nome, Classificacao classificacao, Integer ano, String diretor, BigDecimal preco,
+                 Integer duracao, String descricao, String genero, String distribuicao, String foto) {
         this.nome = validarNome(nome);
         this.classificacao = validarClassificacao(classificacao);
         this.ano = validarAno(ano);
         this.diretor = validarDiretor(diretor);
         this.preco = validarPreco(preco);
+        this.duracao = validarDuracao(duracao);
+        this.descricao = descricao;
+        this.genero = genero;
+        this.distribuicao = distribuicao;
+        this.foto = foto;
     }
 
     public void alterarNome(String novoNome) {
@@ -109,5 +135,45 @@ class Filme {
 
     public BigDecimal getPreco() {
         return preco;
+    }
+
+    public Integer getDuracao() {
+        return duracao;
+    }
+
+    public void alterarDuracao(Integer novaDuracao) {
+        this.duracao = validarDuracao(novaDuracao);
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public void alterarDescricao(String novaDescricao) {
+        this.descricao = novaDescricao;
+    }
+
+    public String getGenero() {
+        return genero;
+    }
+
+    public void alterarGenero(String novoGenero) {
+        this.genero = novoGenero;
+    }
+
+    public String getDistribuicao() {
+        return distribuicao;
+    }
+
+    public void alterarDistribuicao(String novaDistribuicao) {
+        this.distribuicao = novaDistribuicao;
+    }
+
+    public String getFoto() {
+        return foto;
+    }
+
+    public void alterarFoto(String novaFoto) {
+        this.foto = novaFoto;
     }
 }

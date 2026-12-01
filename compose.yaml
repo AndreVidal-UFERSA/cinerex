@@ -5,6 +5,8 @@ services:
       POSTGRES_DB: cinerex-db
       POSTGRES_USER: cinerex-user
       POSTGRES_PASSWORD: 658de340c7a0cff5
+    volumes:
+      - postgres_data:/var/lib/postgresql
   cinerex:
     build: .
     depends_on:
@@ -17,3 +19,6 @@ services:
       TOKEN_SECRET: bZqy/SPigIAXtrPQu9c1LrZ+xa8X41sUbGOPv4AT0Hc=
     ports:
       - "8080:8080"
+
+volumes:
+  postgres_data:

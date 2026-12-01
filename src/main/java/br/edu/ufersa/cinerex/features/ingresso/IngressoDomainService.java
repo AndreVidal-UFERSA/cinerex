@@ -47,9 +47,13 @@ class IngressoDomainService {
         var sala = salaQuery.buscar(sessao.salaId())
                 .orElseThrow(() -> new RecursoNaoEncontrado("A sala é inexistente"));
 
+        String nomeSala = (sala.nome() != null && !sala.nome().isBlank())
+                ? sala.nome()
+                : String.format("Sala %02d", sala.numero());
+
         return new SessaoDetalhes(
                 filme.nome(),
-                String.format("Sala %02d", sala.numero()),
+                nomeSala,
                 sessao.inicio().format(DATA),
                 sessao.inicio().format(HORA));
     }

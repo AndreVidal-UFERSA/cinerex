@@ -12,5 +12,10 @@ public record RequestPutFilme(
         @NotNull Classificacao classificacao,
         @NotNull @Positive Integer ano,
         @NotBlank @Size(max = 100) String diretor,
-        @NotNull @Positive BigDecimal preco
+        @NotNull @Positive BigDecimal preco,
+        @Positive Integer duracao,
+        String descricao,
+        @Size(max = 100) String genero,
+        @Size(max = 100) String distribuicao,
+        String foto
 ) {}

@@ -7,6 +7,8 @@ import java.util.Optional;
 import br.edu.ufersa.cinerex.features.filme.dto.FilmeResponse;
 import br.edu.ufersa.cinerex.features.filme.dto.RequestPostFilme;
 import br.edu.ufersa.cinerex.features.filme.dto.RequestPutFilme;
+import br.edu.ufersa.cinerex.features.sessao.SessaoQuery;
+import br.edu.ufersa.cinerex.features.sessao.dto.SessaoResponse;
 import br.edu.ufersa.cinerex.shared.exceptions.RecursoNaoEncontrado;
 import jakarta.validation.Valid;
 
@@ -36,7 +38,7 @@ class FilmeController {
     @PostMapping
     public ResponseEntity<Void> postFilme(@Valid @RequestBody RequestPostFilme requestPostFilme) {
         Long idCriado = applicationService.criar(requestPostFilme);
-        URI location = URI.create("/api/v1/filme/" + idCriado);
+        URI location = URI.create("/api/v1/filmes/" + idCriado);
         return ResponseEntity.created(location).build();
     }
 

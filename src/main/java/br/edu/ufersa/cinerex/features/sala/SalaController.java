@@ -7,11 +7,9 @@ import java.util.Optional;
 import br.edu.ufersa.cinerex.features.sala.dto.RequestPostSala;
 import br.edu.ufersa.cinerex.features.sala.dto.RequestPutSala;
 import br.edu.ufersa.cinerex.features.sala.dto.SalaResponse;
-import br.edu.ufersa.cinerex.shared.exceptions.RecursoJaExiste;
 import br.edu.ufersa.cinerex.shared.exceptions.RecursoNaoEncontrado;
 import jakarta.validation.Valid;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -36,14 +34,10 @@ class SalaController {
 
     // CREATE
     @PostMapping
-    public ResponseEntity<Void> postSala(@Valid @RequestBody RequestPostSala requestPostSala) {
-        try {
-            Long idCriado = applicationService.criar(requestPostSala);
-            URI location = URI.create("/api/v1/sala/" + idCriado);
-            return ResponseEntity.created(location).build();
-        } catch (RecursoJaExiste ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
+    public ResponseEntity<SalaResponse> postSala(@Valid @RequestBody RequestPostSala requestPostSala) {
+        SalaResponse criada = applicationService.criar(requestPostSala);
+        URI location = URI.create("/api/v1/salas/" + criada.id());
+        return ResponseEntity.created(location).body(criada);
     }
 
     // READ
@@ -63,15 +57,8 @@ class SalaController {
 
     // UPDATE
     @PutMapping("/{id}")
-    public ResponseEntity<Void> putSala(@PathVariable Long id, @Valid @RequestBody RequestPutSala requestPutSala) {
-        try {
-            applicationService.atualizarTotal(id, requestPutSala);
-        } catch (RecursoNaoEncontrado ex) {
-            return ResponseEntity.notFound().build();
-        } catch (RecursoJaExiste ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<SalaResponse> putSala(@PathVariable Long id, @Valid @RequestBody RequestPutSala requestPutSala) {
+        return ResponseEntity.ok(applicationService.atualizarTotal(id, requestPutSala));
     }
 
     // DELETE

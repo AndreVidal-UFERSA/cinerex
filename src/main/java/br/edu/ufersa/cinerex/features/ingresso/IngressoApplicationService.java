@@ -4,8 +4,8 @@ import br.edu.ufersa.cinerex.features.ingresso.IngressoDomainService.SessaoDetal
 import br.edu.ufersa.cinerex.features.ingresso.dto.IngressoCreate;
 import br.edu.ufersa.cinerex.features.ingresso.dto.IngressoResponse;
 import br.edu.ufersa.cinerex.shared.exceptions.RecursoNaoEncontrado;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -25,15 +25,18 @@ class IngressoApplicationService {
     @Transactional
     public IngressoResponse criar(IngressoCreate ingressoCreate) {
         BigDecimal valor = ingressoDomainService.calcularValor(ingressoCreate);
-        Ingresso ingresso = new Ingresso(ingressoCreate.sessaoId(), valor, ingressoCreate.meia());
+        boolean meia = Boolean.TRUE.equals(ingressoCreate.meia());
+        Ingresso ingresso = new Ingresso(ingressoCreate.sessaoId(), valor, meia);
         return toResponse(repository.save(ingresso), new HashMap<>());
     }
 
+    @Transactional(readOnly = true)
     public List<IngressoResponse> listar() {
         Map<Long, SessaoDetalhes> cache = new HashMap<>(); // evita N+1 consultas por sessão
         return repository.findAll().stream().map(i -> toResponse(i, cache)).toList();
     }
 
+    @Transactional(readOnly = true)
     public IngressoResponse encontrar(long id) {
         return toResponse(buscar(id), new HashMap<>());
     }

@@ -19,6 +19,9 @@ class Sala {
     @Column(name = "numero", nullable = false, unique = true)
     private Integer numero;
 
+    @Column(name = "nome", length = 100)
+    private String nome;
+
     @Column(name = "numero_assentos", nullable = false)
     private Integer numeroAssentos;
 
@@ -36,6 +39,13 @@ class Sala {
         return numero;
     }
 
+    private static String validarNome(String nome, Integer numero) {
+        if (nome == null || nome.isBlank()) {
+            return "Sala " + numero;
+        }
+        return nome.trim();
+    }
+
     private static Integer validarNumeroAssentos(Integer numeroAssentos) {
         if (numeroAssentos == null || numeroAssentos <= 0) throw new IllegalArgumentException("Numero de assentos deve ser maior que zero");
         return numeroAssentos;
@@ -47,15 +57,15 @@ class Sala {
     }
 
     private static StatusSala validarStatusSala(StatusSala status) {
-        if (status == null) throw new IllegalArgumentException("O status da sala nao pode ser nulo");
-        return status;
+        return status == null ? StatusSala.NORMAL : status;
     }
 
     // Construtor vazio necessario para o Spring Data JPA
     protected Sala() {}
 
-    public Sala(Integer numero, Integer numeroAssentos, TipoSala tipoSala, StatusSala statusSala) {
+    public Sala(Integer numero, String nome, Integer numeroAssentos, TipoSala tipoSala, StatusSala statusSala) {
         this.numero = validarNumero(numero);
+        this.nome = validarNome(nome, this.numero);
         this.numeroAssentos = validarNumeroAssentos(numeroAssentos);
         this.tipoSala = validarTipoSala(tipoSala);
         this.statusSala = validarStatusSala(statusSala);
@@ -63,6 +73,10 @@ class Sala {
 
     public void alterarNumero(Integer novoNumero) {
         this.numero = validarNumero(novoNumero);
+    }
+
+    public void alterarNome(String novoNome) {
+        this.nome = validarNome(novoNome, this.numero);
     }
 
     public void alterarNumeroAssentos(Integer novoNumeroAssentos) {
@@ -83,6 +97,10 @@ class Sala {
 
     public Integer getNumero() {
         return numero;
+    }
+
+    public String getNome() {
+        return (nome == null || nome.isBlank()) ? "Sala " + numero : nome;
     }
 
     public Integer getNumeroAssentos() {

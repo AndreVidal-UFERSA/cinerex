@@ -3,7 +3,6 @@ package br.edu.ufersa.cinerex.features.sessao;
 import br.edu.ufersa.cinerex.features.sessao.dto.RequestPostSessao;
 import br.edu.ufersa.cinerex.features.sessao.dto.RequestPutSessao;
 import br.edu.ufersa.cinerex.features.sessao.dto.SessaoResponse;
-import br.edu.ufersa.cinerex.shared.exceptions.RecursoNaoEncontrado;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -25,17 +24,19 @@ class SessaoController {
     // CREATE
 
     @PostMapping
-    public ResponseEntity<Void> putSessao(@Valid @RequestBody RequestPostSessao requestPostSessao) {
-        Long idCriado = applicationService.criar(requestPostSessao);
-        URI uri = URI.create("/api/v1/sessoes/" + idCriado);
-        return ResponseEntity.created(uri).build();
+    public ResponseEntity<SessaoResponse> postSessao(@Valid @RequestBody RequestPostSessao requestPostSessao) {
+        SessaoResponse criada = applicationService.criar(requestPostSessao);
+        URI uri = URI.create("/api/v1/sessoes/" + criada.id());
+        return ResponseEntity.created(uri).body(criada);
     }
 
     // READ
 
     @GetMapping
-    public List<SessaoResponse> getSessoes() {
-        return applicationService.listar();
+    public List<SessaoResponse> getSessoes(@RequestParam(required = false) Long filmeId) {
+        return filmeId != null
+                ? applicationService.listarPorFilme(filmeId)
+                : applicationService.listar();
     }
 
     @GetMapping("/{id}")
@@ -50,13 +51,8 @@ class SessaoController {
     // UPDATE
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> putSessao(@PathVariable Long id, @Valid @RequestBody RequestPutSessao requestPutSessao) {
-        try {
-            applicationService.atualizarTotal(id, requestPutSessao);
-            return ResponseEntity.noContent().build();
-        } catch (RecursoNaoEncontrado ex) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<SessaoResponse> putSessao(@PathVariable Long id, @Valid @RequestBody RequestPutSessao requestPutSessao) {
+        return ResponseEntity.ok(applicationService.atualizarTotal(id, requestPutSessao));
     }
 
     // DELETE
