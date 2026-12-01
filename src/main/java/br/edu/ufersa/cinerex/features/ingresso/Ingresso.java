@@ -72,7 +72,7 @@ class Ingresso {
         this.valor = validarValor(valor);
         this.status = IngressoStatus.CONFIRMADO;
         if (meia)
-            this.valor = this.valor.divide(BigDecimal.TWO, RoundingMode.HALF_EVEN);
+            this.valor = this.valor.divide(BigDecimal.TWO, 2, RoundingMode.HALF_EVEN);
     }
 
 

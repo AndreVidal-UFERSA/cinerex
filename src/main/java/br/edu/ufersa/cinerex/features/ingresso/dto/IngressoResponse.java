@@ -1,12 +1,15 @@
 package br.edu.ufersa.cinerex.features.ingresso.dto;
 
-import br.edu.ufersa.cinerex.features.ingresso.IngressoStatus;
 import java.math.BigDecimal;
 
-// Parâmetros de devolução do objeto
+// Mesmo formato usado pela IngressoPage.jsx
 public record IngressoResponse(
-        Long id,
-        Boolean meia,
+        Long codigo,
+        String sessao,
+        String filme,
+        String data,      // dd/MM/yyyy
+        String horario,   // HH:mm
+        String sala,
+        String tipo,      // "Inteira" | "Meia"
         BigDecimal valor,
-        Long sessaoId,
-        IngressoStatus status){}
+        String status) {} // "Disponível" | "Cancelado" | "Utilizado"

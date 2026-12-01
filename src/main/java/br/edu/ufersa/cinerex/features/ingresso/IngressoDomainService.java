@@ -8,9 +8,15 @@ import br.edu.ufersa.cinerex.shared.exceptions.RecursoNaoEncontrado;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 
 @Service
 class IngressoDomainService {
+    private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    record SessaoDetalhes(String filme, String sala, String data, String horario) {}
+
     private final FilmeQuery filmeQuery;
     private final SalaQuery salaQuery;
     private final SessaoQuery sessaoQuery;
@@ -22,27 +28,29 @@ class IngressoDomainService {
     }
 
     public BigDecimal calcularValor(IngressoCreate dto) {
+        var sessao = sessaoQuery.buscar(dto.sessaoId())
+                .orElseThrow(() -> new RecursoNaoEncontrado("A sessão é inexistente"));
+        var filme = filmeQuery.buscar(sessao.filmeId())
+                .orElseThrow(() -> new RecursoNaoEncontrado("O filme é inexistente"));
+        var sala = salaQuery.buscar(sessao.salaId())
+                .orElseThrow(() -> new RecursoNaoEncontrado("A sala é inexistente"));
 
-        var sessao = sessaoQuery.buscar(dto.sessaoId());
-        if (sessao.isEmpty()) {
-            throw new RecursoNaoEncontrado("A sessão é inexistente");
-        }
-
-        var filme = filmeQuery.buscar(sessao.get().filmeId());
-        if (filme.isEmpty()) {
-            throw new RecursoNaoEncontrado("O filme é inexistente");
-        }
-
-        var sala = salaQuery.buscar(sessao.get().salaId());
-        if (sala.isEmpty()) {
-            throw new RecursoNaoEncontrado("A sala é inexistente");
-        }
-
-        BigDecimal precoFilme = filme.get().preco();
-        BigDecimal valorExtraSala =
-                sala.get().tipoSala().getValorExtra();
-
-        return precoFilme.add(valorExtraSala);
+        return filme.preco().add(sala.tipoSala().getValorExtra());
     }
 
+    // Dados da sessão exibidos na tela de ingressos
+    public SessaoDetalhes detalhar(Long sessaoId) {
+        var sessao = sessaoQuery.buscar(sessaoId)
+                .orElseThrow(() -> new RecursoNaoEncontrado("A sessão é inexistente"));
+        var filme = filmeQuery.buscar(sessao.filmeId())
+                .orElseThrow(() -> new RecursoNaoEncontrado("O filme é inexistente"));
+        var sala = salaQuery.buscar(sessao.salaId())
+                .orElseThrow(() -> new RecursoNaoEncontrado("A sala é inexistente"));
+
+        return new SessaoDetalhes(
+                filme.nome(),
+                String.format("Sala %02d", sala.numero()),
+                sessao.inicio().format(DATA),
+                sessao.inicio().format(HORA));
+    }
 }
