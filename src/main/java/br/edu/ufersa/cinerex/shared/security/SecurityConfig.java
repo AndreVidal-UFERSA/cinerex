@@ -50,6 +50,7 @@ public class SecurityConfig {
                             .hasRole("ADMINISTRADOR");
                     req.requestMatchers("/api/v1/funcionarios/**")
                             .hasRole("ADMINISTRADOR");
+                    req.requestMatchers("/error").permitAll();
                     req.anyRequest().authenticated();
                 })
                 // Sem token/token expirado -> 401 (antes era 403); sem permissão continua 403
@@ -63,10 +64,9 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOriginPatterns(List.of("http://localhost:*", "http://127.0.0.1:*"));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        config.setExposedHeaders(List.of("Location"));
+        config.addAllowedMethod("*");
+        config.addAllowedHeader("*");
+        config.addAllowedOrigin("*");
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
