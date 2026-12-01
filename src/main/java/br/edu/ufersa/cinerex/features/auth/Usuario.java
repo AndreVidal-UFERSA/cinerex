@@ -5,7 +5,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -54,6 +53,17 @@ class Usuario implements UserDetails {
         this.senha = validarSenha(senha);
         this.userRole = Objects.requireNonNull(userRole);
         this.nome = validarNome(nome);
+    }
+
+    // Edição (usada pela tela de funcionários)
+    void atualizar(String email, String nome, UserRole role) {
+        this.email = validarEmail(email);
+        this.nome = validarNome(nome);
+        this.userRole = Objects.requireNonNull(role);
+    }
+
+    void alterarSenhaCriptografada(String hash) {
+        this.senha = validarSenha(hash);
     }
 
     public Long getId() {

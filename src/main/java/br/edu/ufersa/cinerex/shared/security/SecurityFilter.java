@@ -9,6 +9,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -32,10 +33,14 @@ public class SecurityFilter extends OncePerRequestFilter {
         if (token != null) {
             String subject = tokenService.validateToken(token);
             if (subject != null) {
-                UserDetails user = userDetailsService.loadUserByUsername(subject);
-                var authentication = new UsernamePasswordAuthenticationToken(
-                        user, null, user.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                try {
+                    UserDetails user = userDetailsService.loadUserByUsername(subject);
+                    var authentication = new UsernamePasswordAuthenticationToken(
+                            user, null, user.getAuthorities());
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                } catch (UsernameNotFoundException e) {
+                    // Usuário do token foi excluído: segue sem autenticação (resulta em 401)
+                }
             }
         }
         filterChain.doFilter(request, response);
